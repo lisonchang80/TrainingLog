@@ -1252,6 +1252,25 @@ private final class WCReplyOnce<Reply> {
         cont?.resume(returning: value)
         cont = nil
     }
+
+    // ⚠️ DO NOT DELETE — this empty deinit is a Swift compiler workaround,
+    // not dead code. Without it, Release (`-O`) builds crash the compiler:
+    //
+    //   While running pass SILFunctionTransform "EarlyPerfInliner"
+    //   on SILFunction "@…WCReplyOnce…CfD"   (CfD = deallocating deinit)
+    //   → swift-frontend SIGSEGV in
+    //     isCallerAndCalleeLayoutConstraintsCompatible(FullApplySite)
+    //
+    // The performance inliner trips over the *synthesized* deinit of this
+    // generic @MainActor class; giving it an explicit (empty) deinit body
+    // dodges the bug. Debug (`-Onone`) never runs that pass, which is why
+    // the WatchPreview compile gate stays green while `Product ▸ Archive`
+    // fails — first archive attempt 2026-07-10.
+    //
+    // Semantics are unchanged: `cont` is still released exactly as before.
+    // Retest before removing: xcodebuild -target "TrainingLog Watch Watch App"
+    //   -configuration Release -sdk watchos
+    deinit {}
 }
 
 // MARK: - WCSessionDelegate
