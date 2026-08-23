@@ -45,6 +45,7 @@
  */
 
 import {
+  candidateCopyPath,
   decideBootRecovery,
   evaluateCandidate,
   preRestoreFileName,
@@ -258,17 +259,39 @@ export async function inspectCandidate(
   item: BackupItem,
   opts?: { downloadTimeoutMs?: number }
 ): Promise<InspectResult> {
-  // 1. Materialize locally (cloud placeholder → real bytes).
-  let localPath: string;
+  // 1. Materialize in the cloud container (placeholder → real bytes).
+  let cloudPath: string;
   try {
     const dl = await withTimeout(
       deps.icloud.startDownload(item.name),
       opts?.downloadTimeoutMs ?? DOWNLOAD_TIMEOUT_MS
     );
     if (dl.timedOut) return { ok: false, reason: 'download-failed', message: 'timeout' };
-    localPath = dl.value;
+    cloudPath = dl.value;
   } catch (e) {
     return { ok: false, reason: 'download-failed', message: errMessage(e) };
+  }
+
+  // 1b. Copy OUT of the ubiquity container into the app sandbox BEFORE SQLite
+  //     touches it (device bug found 2026-08-23, first real-device restore).
+  //
+  //     `startDownload` resolves a path *inside* the iCloud container. Opening
+  //     a DB there works on the simulator — where the container is an ordinary
+  //     folder — but fails on a real device: ubiquity files need NSFileCoordinator,
+  //     and expo-sqlite opens read-write, so SQLite also wants to create
+  //     `-journal` next to the file. The open threw, which the rules layer maps
+  //     to 'not-sqlite', surfacing to the user as "這不是有效的 TrainingLog 備份檔"
+  //     for a backup that is perfectly valid.
+  //
+  //     The sandbox copy also becomes `preview.localPath`, so `executeRestore`
+  //     copies the live DB in from the sandbox rather than from the container.
+  const localPath = candidateCopyPath(deps.paths.preRestoreDir);
+  try {
+    await deps.fileOps.remove(localPath);
+    for (const sidecar of sidecarPaths(localPath)) await deps.fileOps.remove(sidecar);
+    await deps.fileOps.copy(cloudPath, localPath);
+  } catch (e) {
+    return { ok: false, reason: 'download-failed', message: `sandbox copy: ${errMessage(e)}` };
   }
 
   // 2. Open + run the read-only checks. The handle is ALWAYS closed.
@@ -276,8 +299,9 @@ export async function inspectCandidate(
   try {
     try {
       handle = await deps.dbOps.openCandidate(localPath);
-    } catch {
-      return { ok: false, reason: 'not-sqlite' };
+    } catch (e) {
+      // Keep the real driver error — a bare 'not-sqlite' hid the device bug above.
+      return { ok: false, reason: 'not-sqlite', message: errMessage(e) };
     }
 
     // SQLITE_NOTADB often surfaces on the FIRST statement rather than at
@@ -286,8 +310,8 @@ export async function inspectCandidate(
     try {
       const row = await handle.getFirstAsync<{ quick_check: string }>('PRAGMA quick_check');
       quickCheckResult = row?.quick_check ?? null;
-    } catch {
-      return { ok: false, reason: 'not-sqlite' };
+    } catch (e) {
+      return { ok: false, reason: 'not-sqlite', message: errMessage(e) };
     }
 
     const versionRow = await handle

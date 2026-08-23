@@ -177,13 +177,53 @@ describe('inspectCandidate', () => {
       ok: true,
       preview: {
         item: item(),
-        localPath: `/icloud/container/Documents/${item().name}`,
+        // NOT the container path: the candidate is copied into the sandbox
+        // first, and `executeRestore` copies the live DB in from there.
+        localPath: '/sandbox/Library/Caches/restore-candidate.sqlite',
         userVersion: migrationsMaxVersion(),
         sessionCount: 2,
         lastSessionAt: 1_710_000_000_000,
       },
     });
     expect(closed()).toBe(true);
+  });
+
+  it('copies the candidate out of the iCloud container before opening it', async () => {
+    // Regression for the 2026-08-23 device bug: opening a SQLite file directly
+    // inside the ubiquity container throws on a real iPhone (file coordination
+    // + expo-sqlite opening read-write), which surfaced to the user as
+    // "這不是有效的 TrainingLog 備份檔" for a perfectly valid backup.
+    const { handle } = await realCandidateHandle({ sessions: [] });
+    const deps = makeDeps();
+    (deps.dbOps.openCandidate as jest.Mock).mockResolvedValue(handle);
+
+    const result = await inspectCandidate(deps, item());
+    expect(result.ok).toBe(true);
+
+    const sandboxCopy = '/sandbox/Library/Caches/restore-candidate.sqlite';
+    expect(deps.fileOps.copy).toHaveBeenCalledWith(
+      `/icloud/container/Documents/${item().name}`,
+      sandboxCopy
+    );
+    // Opened the sandbox copy, never the container file.
+    expect(deps.dbOps.openCandidate).toHaveBeenCalledWith(sandboxCopy);
+    expect(deps.dbOps.openCandidate).not.toHaveBeenCalledWith(
+      expect.stringContaining('/icloud/container/')
+    );
+    // Stale copy + its journal sidecars are swept before the fresh copy.
+    expect(deps.fileOps.remove).toHaveBeenCalledWith(sandboxCopy);
+    expect(deps.fileOps.remove).toHaveBeenCalledWith(`${sandboxCopy}-journal`);
+  });
+
+  it('maps a failed sandbox copy to download-failed with the cause', async () => {
+    const deps = makeDeps();
+    (deps.fileOps.copy as jest.Mock).mockRejectedValue(new Error('EPERM'));
+    await expect(inspectCandidate(deps, item())).resolves.toEqual({
+      ok: false,
+      reason: 'download-failed',
+      message: 'sandbox copy: EPERM',
+    });
+    expect(deps.dbOps.openCandidate).not.toHaveBeenCalled();
   });
 
   it('accepts an older-schema backup (user_version < max) — reopen will migrate it up', async () => {
@@ -214,6 +254,7 @@ describe('inspectCandidate', () => {
     await expect(inspectCandidate(deps, item())).resolves.toEqual({
       ok: false,
       reason: 'not-sqlite',
+      message: 'file is not a database',
     });
   });
 
@@ -227,6 +268,7 @@ describe('inspectCandidate', () => {
     await expect(inspectCandidate(deps, item())).resolves.toEqual({
       ok: false,
       reason: 'not-sqlite',
+      message: 'file is not a database',
     });
     expect(handle.closeAsync).toHaveBeenCalled();
   });
@@ -272,8 +314,15 @@ describe('pickRestorableCandidate — fallback to older copies', () => {
     });
 
     const deps = makeDeps();
-    (deps.dbOps.openCandidate as jest.Mock).mockImplementation(async (path: string) => {
-      if (path.includes('new.sqlite')) throw new Error('not a database');
+    // The candidate is copied into the sandbox under a FIXED name before it is
+    // opened, so the open path no longer identifies which backup this is —
+    // track the copy source instead (device fix 2026-08-23).
+    let copiedFrom = '';
+    (deps.fileOps.copy as jest.Mock).mockImplementation(async (src: string) => {
+      copiedFrom = src;
+    });
+    (deps.dbOps.openCandidate as jest.Mock).mockImplementation(async () => {
+      if (copiedFrom.includes('new.sqlite')) throw new Error('not a database');
       return goodHandle;
     });
 

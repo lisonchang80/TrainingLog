@@ -94,6 +94,21 @@ export function sidecarPaths(dbPath: string): string[] {
   return [`${dbPath}-journal`, `${dbPath}-wal`, `${dbPath}-shm`];
 }
 
+/** Sandbox filename for the working copy of a restore candidate.
+ *
+ * A candidate must be copied OUT of the iCloud ubiquity container and into
+ * the app sandbox before SQLite opens it — see `inspectCandidate` step 1b.
+ * Deliberately NOT the `pre-restore-` prefix, so `selectStalePreRestoreFiles`
+ * never sweeps it, and deliberately a fixed name so each inspect overwrites
+ * the previous copy instead of accumulating 500 KB files. */
+const CANDIDATE_COPY_NAME = 'restore-candidate.sqlite';
+
+/** Absolute path of the sandbox working copy inside `dir`
+ * (production: the directory holding the live DB). */
+export function candidateCopyPath(dir: string): string {
+  return `${dir}/${CANDIDATE_COPY_NAME}`;
+}
+
 /** A name is a restore candidate when it's a bare `.sqlite` file (grill
  * Q20-A: backups are raw .sqlite). Hidden files and `.icloud` placeholders
  * are excluded — the native module resolves placeholders via NSMetadataQuery
