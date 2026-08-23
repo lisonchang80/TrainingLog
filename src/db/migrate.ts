@@ -30,6 +30,7 @@ import { v028_exercise_media_library } from './schema/v028_exercise_media_librar
 import { v029_exercise_muscle_links } from './schema/v029_exercise_muscle_links';
 import { v030_kneeling_cable_pulldown } from './schema/v030_kneeling_cable_pulldown';
 import { v031_trap_bar_unilateral_deadlifts } from './schema/v031_trap_bar_unilateral_deadlifts';
+import { v032_fix_shoulder_press_photos } from './schema/v032_fix_shoulder_press_photos';
 
 /**
  * Migration runner using PRAGMA user_version.
@@ -75,6 +76,7 @@ const migrations: Record<number, MigrationFn> = {
   29: v029_exercise_muscle_links,
   30: v030_kneeling_cable_pulldown,
   31: v031_trap_bar_unilateral_deadlifts,
+  32: v032_fix_shoulder_press_photos,
 };
 
 /**

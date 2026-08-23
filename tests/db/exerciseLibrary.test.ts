@@ -97,6 +97,27 @@ describe('exerciseLibraryRepository', () => {
     expect(secondaryIds).toContain(M_UPPER_CHEST);
   });
 
+  it('v032 fixes the two shoulder-press photos whose posture contradicted the name', async () => {
+    // Verified by opening the images 2026-08-23: Barbell_Shoulder_Press shows a
+    // SEATED press, Dumbbell_One-Arm_Shoulder_Press shows a STANDING one.
+    const STANDING_BARBELL = '00000000-0000-4000-8000-00000000004b'; // 站姿槓鈴肩推
+    const SEATED_ONE_ARM_DB = '00000000-0000-4000-8000-0000000000ee'; // 啞鈴單側坐姿肩推
+
+    const standing = await getExerciseWithMuscles(db, STANDING_BARBELL);
+    expect(standing!.exercise.name).toBe('站姿槓鈴肩推');
+    expect(standing!.exercise.media_path).toBe('Standing_Military_Press');
+
+    const seated = await getExerciseWithMuscles(db, SEATED_ONE_ARM_DB);
+    expect(seated!.exercise.name).toBe('啞鈴單側坐姿肩推');
+    // No seated one-arm dumbbell press is bundled — placeholder beats a
+    // standing photo on a 坐姿 card.
+    expect(seated!.exercise.media_path).toBeNull();
+
+    // The corrected photo is shared with 站姿軍事推舉 — same lift, two names.
+    const military = await getExerciseWithMuscles(db, '00000000-0000-4000-8000-00000000004d');
+    expect(military!.exercise.media_path).toBe('Standing_Military_Press');
+  });
+
   it('v031 adds the two trap-bar unilateral deadlifts with mirrored family fields', async () => {
     const SINGLE_LEG = '00000000-0000-4000-8000-000000000112';
     const SPLIT_STANCE = '00000000-0000-4000-8000-000000000113';

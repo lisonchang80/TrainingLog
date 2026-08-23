@@ -67,7 +67,7 @@ describe('migrate() full chain (v001 → v029)', () => {
 
   it('migrates a fresh DB to user_version = 31', async () => {
     await migrate(db);
-    expect(await userVersion()).toBe(31);
+    expect(await userVersion()).toBe(32);
   });
 
   it('creates all key tables', async () => {
@@ -255,7 +255,7 @@ describe('migrate() idempotency at the runner level', () => {
     const v = await db.getFirstAsync<{ user_version: number }>(
       'PRAGMA user_version',
     );
-    expect(v?.user_version).toBe(31);
+    expect(v?.user_version).toBe(32);
   });
 
   it('running migrate() a third time still no-ops (stable fixed point)', async () => {
@@ -430,7 +430,7 @@ describe('migrate() preserves data on a populated re-migrate', () => {
     const v = await db.getFirstAsync<{ user_version: number }>(
       'PRAGMA user_version',
     );
-    expect(v?.user_version).toBe(31);
+    expect(v?.user_version).toBe(32);
   });
 
   it('re-running the create-only migrations on a populated DB is a safe no-op (🟡 IF NOT EXISTS guard)', async () => {
@@ -572,7 +572,7 @@ describe('migrate() up-migration from an older schema version (restore-path anal
     expect(
       (await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version'))
         ?.user_version,
-    ).toBe(31);
+    ).toBe(32);
 
     // The legacy row must still exist...
     const row = await db.getFirstAsync<{

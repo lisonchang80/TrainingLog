@@ -186,14 +186,14 @@
     "zh": "站姿槓鈴肩推",
     "equip_zh": "槓鈴",
     "en": "Barbell Shoulder Press",
-    "id": "Barbell_Shoulder_Press",
+    "id": "Standing_Military_Press",
     "images": [
-      "Barbell_Shoulder_Press/0.jpg",
-      "Barbell_Shoulder_Press/1.jpg"
+      "Standing_Military_Press/0.jpg",
+      "Standing_Military_Press/1.jpg"
     ],
     "img": "real",
     "load_type": null,
-    "note": null
+    "note": "2026-08-23 修正：原 Barbell_Shoulder_Press 的照片其實是坐姿（架內臥推椅）。改用站姿實照，與「站姿軍事推舉」共用（同一動作的兩個名字）。"
   },
   {
     "part": "肩",
@@ -2585,14 +2585,11 @@
     "zh": "啞鈴單側坐姿肩推",
     "equip_zh": "啞鈴",
     "en": "Dumbbell One-Arm Shoulder Press",
-    "id": "Dumbbell_One-Arm_Shoulder_Press",
-    "images": [
-      "Dumbbell_One-Arm_Shoulder_Press/0.jpg",
-      "Dumbbell_One-Arm_Shoulder_Press/1.jpg"
-    ],
-    "img": "real",
+    "id": null,
+    "images": null,
+    "img": "placeholder",
     "load_type": null,
-    "note": null
+    "note": "2026-08-23 修正：原 Dumbbell_One-Arm_Shoulder_Press 的照片是站姿、與名稱「坐姿」矛盾。bundle 內無坐姿單手啞鈴肩推 → 改 placeholder（使用者決定）。"
   },
   {
     "part": "肩",

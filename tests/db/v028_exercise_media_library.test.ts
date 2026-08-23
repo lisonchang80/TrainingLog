@@ -127,7 +127,10 @@ describe('v028 exercise media library migration', () => {
     const rows = await db.getAllAsync<{ media_path: string }>(
       `SELECT DISTINCT media_path FROM exercise WHERE media_path IS NOT NULL`,
     );
-    expect(rows).toHaveLength(167); // 24 reused + 143 new-real
+    // v032 re-pointed 站姿槓鈴肩推 at the (already bundled) standing photo and
+    // dropped 啞鈴單側坐姿肩推 to a placeholder, so two keys are no longer
+    // referenced by any row: 167 - 2 = 165 distinct paths in use.
+    expect(rows).toHaveLength(165);
     for (const { media_path } of rows) {
       expect(EXERCISE_MEDIA[media_path]).toBeDefined();
     }
@@ -142,7 +145,7 @@ describe('v028 exercise media library migration', () => {
     expect(await count(`SELECT COUNT(*) n FROM exercise WHERE is_archived = 1`)).toBe(39);
     expect(
       await count(`SELECT COUNT(*) n FROM exercise WHERE media_path IS NOT NULL`),
-    ).toBe(167);
+    ).toBe(166); // v032 dropped 啞鈴單側坐姿肩推 to a placeholder
   });
 
   it('bumps PRAGMA user_version to at least 28', async () => {

@@ -50,6 +50,7 @@ PLACEHOLDER_EN = {
     '跪姿滑輪下拉': 'Kneeling Cable Lat Pulldown',
     '六角槓單腿硬舉': 'Trap Bar Single-Leg Deadlift',
     '六角槓分腿硬舉': 'Trap Bar Split-Stance Deadlift',
+    '啞鈴單側坐姿肩推': 'Dumbbell One-Arm Seated Shoulder Press',
     '單臂直臂下壓': 'Single-Arm Straight-Arm Pulldown',
     '坐姿划船（寬握）': 'Wide-Grip Seated Cable Row',
     '六角槓划船': 'Trap Bar Row',
