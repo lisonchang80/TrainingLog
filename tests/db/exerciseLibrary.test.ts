@@ -51,8 +51,8 @@ describe('exerciseLibraryRepository', () => {
   it('migrate seeds the full exercise library', async () => {
     const exercises = await listExercises(db);
     // v028 grew the active built-in library 66 → 233 (206 new curated, 39 archived);
-    // v030 added 跪姿滑輪下拉 → 234.
-    expect(exercises.length).toBe(234);
+    // v030 跪姿滑輪下拉 + v031 六角槓單腿/分腿硬舉 → 236.
+    expect(exercises.length).toBe(236);
   });
 
   it('every seeded exercise has muscle_group_id backfilled (incl. v001/v002 rows)', async () => {
@@ -80,7 +80,7 @@ describe('exerciseLibraryRepository', () => {
 
   it('listExercisesWithLinks returns same dataset as separate calls', async () => {
     const { exercises, links } = await listExercisesWithLinks(db);
-    expect(exercises.length).toBe(234);
+    expect(exercises.length).toBe(236);
     expect(links.length).toBeGreaterThan(0);
   });
 
@@ -95,6 +95,30 @@ describe('exerciseLibraryRepository', () => {
     expect(primaryIds).toContain(M_TRICEP);
     const secondaryIds = got!.secondary.map((m) => m.id).sort();
     expect(secondaryIds).toContain(M_UPPER_CHEST);
+  });
+
+  it('v031 adds the two trap-bar unilateral deadlifts with mirrored family fields', async () => {
+    const SINGLE_LEG = '00000000-0000-4000-8000-000000000112';
+    const SPLIT_STANCE = '00000000-0000-4000-8000-000000000113';
+
+    const single = await getExerciseWithMuscles(db, SINGLE_LEG);
+    expect(single).not.toBeNull();
+    expect(single!.exercise.name).toBe('六角槓單腿硬舉');
+    // 六角槓 has no enum member of its own — the whole family files under 槓鈴.
+    expect(single!.exercise.equipment).toBe('槓鈴');
+    expect(single!.exercise.muscle_group_id).toBe('mg-leg');
+    expect(single!.exercise.media_path).toBeNull();
+    // Unilateral hinge — mirrors 壺鈴單腿硬舉 (hamstring-led).
+    expect(single!.primary.map((m) => m.id)).toEqual(['m-hamstring']);
+
+    const split = await getExerciseWithMuscles(db, SPLIT_STANCE);
+    expect(split).not.toBeNull();
+    expect(split!.exercise.name).toBe('六角槓分腿硬舉');
+    expect(split!.exercise.equipment).toBe('槓鈴');
+    expect(split!.exercise.muscle_group_id).toBe('mg-leg');
+    expect(split!.exercise.media_path).toBeNull();
+    // Split stance keeps the quads in it — mirrors 六角槓硬舉.
+    expect(split!.primary.map((m) => m.id)).toEqual(['m-quad']);
   });
 
   it('v030 adds 跪姿滑輪下拉 as a placeholder back pulldown with m-back primary', async () => {
@@ -284,7 +308,7 @@ describe('exerciseLibraryRepository', () => {
     const exercises = await listExercises(db);
     const muscles = await listMuscles(db);
     const mgs = await listMuscleGroups(db);
-    expect(exercises.length).toBe(234);
+    expect(exercises.length).toBe(236);
     expect(muscles).toHaveLength(19);
     expect(mgs).toHaveLength(11);
   });
