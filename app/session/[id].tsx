@@ -41,6 +41,7 @@ import { HRZoneChart } from '@/components/session/hr-zone-chart';
 import type { HRSample } from '@/components/session/hr-zone-chart.behavior';
 import { queryHeartRateSamples } from '@/src/adapters/healthkit';
 import { rehealSessionKcal } from '@/src/services/healthkitSessionSync';
+import { nextHkRetryDelayMs } from '@/src/domain/session/hkRetrySchedule';
 import { SessionTimeEditorSheet } from '@/components/session/session-time-editor-sheet';
 import {
   BackfillSheet,
@@ -347,6 +348,8 @@ function SessionDetailScreen() {
    * polyline.
    */
   const [hrSamples, setHrSamples] = useState<HRSample[] | null>(null);
+  /** Nudge counter for the delayed-HealthKit retry (see the scheduler effect). */
+  const [hkRetry, setHkRetry] = useState(0);
   const [sets, setSets] = useState<SessionSetWithExercise[]>([]);
   const [sessionExercises, setSessionExercises] = useState<
     SessionExerciseRowWithName[]
@@ -564,7 +567,9 @@ function SessionDetailScreen() {
     return () => {
       cancelled = true;
     };
-  }, [session]);
+    // `hkRetry` re-runs this after the Watch's samples finish their delayed
+    // cross-device HK sync — see the retry scheduler below.
+  }, [session, hkRetry]);
 
   // kcal lazy re-heal (2026-06-12) — finalize snapshots kcal before the
   // Watch's activeEnergyBurned samples finish their 1-5 min cross-device
@@ -584,7 +589,24 @@ function SessionDetailScreen() {
     return () => {
       cancelled = true;
     };
-  }, [session, db]);
+  }, [session, db, hkRetry]);
+
+  // HK cross-device latency retry (device smoke 2026-08-23). Landing here
+  // straight from a Watch-led 完成 runs both HK reads above at t≈0, before the
+  // Watch's heart-rate / activeEnergy samples have synced across (1-5 min).
+  // Their deps only change with `session`, so without this nudge the page sat
+  // at "—" for the whole visit while re-opening it later from 歷史 looked fine.
+  useEffect(() => {
+    const delay = nextHkRetryDelayMs({
+      attempt: hkRetry,
+      isEnded: session?.ended_at != null,
+      hasHrSamples: hrSamples != null,
+      hasKcal: session?.kcal != null,
+    });
+    if (delay == null) return;
+    const timer = setTimeout(() => setHkRetry((n) => n + 1), delay);
+    return () => clearTimeout(timer);
+  }, [session, hrSamples, hkRetry]);
 
   // ── Edit mode 進入 / 提交 / 捨棄 三條 path（2026-05-20 night transactional fix）──
   // 用戶反映「修改後按返回未按完成編輯仍然被記錄」。Snapshot/restore approach:
