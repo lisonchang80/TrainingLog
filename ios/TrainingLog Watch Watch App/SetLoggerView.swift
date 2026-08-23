@@ -836,10 +836,27 @@ struct SetLoggerView: View {
         added: Set<String>
     ) -> (setId: String, restSec: Int?, name: String, ordinal: Int)? {
         let exercises = snapshot.exercises + interactionState.addedExercises
+        // Index the MERGED sets — the same list ExerciseCard renders
+        // (`LiveMirror.mergeSets`), not the raw base sets. A right-swipe ＋ set
+        // lives only in the `addedSets` overlay, so indexing `ex.sets` alone
+        // dropped it in the `compactMap` below → `primaries` empty → nil → the
+        // rest timer never started for an added set. Device smoke 2026-08-23:
+        // "手錶只有該動作第 1 組會跳倒數" (set 1 came from the template snapshot,
+        // the rest were added on the wrist).
+        var mergedByExercise: [String: [SessionSnapshotSet]] = [:]
         var setById: [String: SessionSnapshotSet] = [:]
         var exBySetId: [String: SessionSnapshotExercise] = [:]
         for ex in exercises {
-            for s in ex.sets {
+            let merged = LiveMirror.mergeSets(
+                base: ex.sets,
+                deletedSets: interactionState.deletedSetIds,
+                addedSets: interactionState.addedSets,
+                kindOverrides: interactionState.setKindOverrides,
+                rankOverrides: interactionState.setRankOverrides,
+                sessionExerciseId: ex.sessionExerciseId
+            )
+            mergedByExercise[ex.sessionExerciseId] = merged
+            for s in merged {
                 setById[s.setId] = s
                 exBySetId[s.setId] = ex
             }
@@ -868,7 +885,8 @@ struct SetLoggerView: View {
                 primaries.first(where: {
                     exBySetId[$0.setId]?.sessionExerciseId == aEx.sessionExerciseId
                 })
-                ?? aEx.sets.first(where: { added.contains($0.setId) })
+                ?? (mergedByExercise[aEx.sessionExerciseId] ?? aEx.sets)
+                    .first(where: { added.contains($0.setId) })
                 ?? firstPrimary
             return (
                 setId: aSet.setId,
