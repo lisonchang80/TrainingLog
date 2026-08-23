@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrainingLog 隱私權政策 / Privacy Policy</title>
+<meta name="description" content="TrainingLog is a fully offline weight-training log. It collects no data.">
+<style>
+  :root{
+    --bg:#ffffff; --fg:#1c1c1e; --muted:#6b7280; --rule:#e5e7eb;
+    --accent:#2563eb; --card:#f7f8fa; --code:#eef1f5;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#111315; --fg:#e8eaed; --muted:#9aa3ad; --rule:#2a2f36;
+      --accent:#6ea8fe; --card:#181b1f; --code:#20242a;
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--fg);
+    font:16px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang TC","Noto Sans TC",Helvetica,Arial,sans-serif;
+  }
+  .wrap{max-width:760px; margin:0 auto; padding:40px 20px 80px}
+  h1{font-size:1.7rem; line-height:1.3; margin:0 0 4px}
+  h2{font-size:1.15rem; margin:2.2em 0 .6em; padding-bottom:.3em; border-bottom:1px solid var(--rule)}
+  .meta{color:var(--muted); font-size:.92rem; margin:0 0 1.5em}
+  .meta div{margin:.15em 0}
+  .lede{background:var(--card); border:1px solid var(--rule); border-radius:12px; padding:16px 18px; margin:1.5em 0}
+  ul{padding-left:1.3em}
+  li{margin:.45em 0}
+  code{background:var(--code); padding:.12em .4em; border-radius:5px; font-size:.88em;
+       font-family:ui-monospace,SFMono-Regular,Menlo,monospace; word-break:break-all}
+  a{color:var(--accent)}
+  hr{border:0; border-top:1px solid var(--rule); margin:3.5em 0}
+  .langbar{font-size:.92rem; color:var(--muted); margin-bottom:2em}
+  .footer{margin-top:3em; color:var(--muted); font-size:.85rem}
+  strong{font-weight:650}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="langbar">繁體中文 &nbsp;·&nbsp; <a href="#english">English version below ↓</a></div>
+
+<h1>TrainingLog 隱私權政策</h1>
+<div class="meta">
+  <div><strong>生效日期：</strong>2026-08-23</div>
+  <div><strong>開發者：</strong>TING-HAO CHANG</div>
+  <div><strong>聯絡方式：</strong><a href="mailto:traininglog2026@gmail.com">traininglog2026@gmail.com</a></div>
+</div>
+
+<div class="lede">
+TrainingLog（以下稱「本 App」）是一款完全離線的重量訓練紀錄工具。<strong>本 App 不收集、不傳送、也無法存取你的任何個人資料。</strong>你的所有訓練資料只存在你自己的裝置上，以及（若你啟用）你自己的 iCloud 帳號中。本 App 沒有帳號系統、沒有伺服器、沒有廣告、也沒有任何第三方分析或追蹤。
+</div>
+
+<h2>我們收集哪些資料</h2>
+<p><strong>不收集。</strong>依 Apple 對「收集」的定義（將資料傳出裝置、使開發者或第三方得以存取），本 App 不收集任何資料，因為本 App 不會將任何資料傳出你的裝置到開發者或任何第三方。</p>
+
+<h2>你的資料存放在哪裡</h2>
+<ul>
+<li><strong>裝置本機：</strong>你輸入的訓練內容（動作、組數、次數、重量、RPE、備註、模板、計劃、身體數據等）儲存在你 iPhone 上的本機資料庫（SQLite）。這些資料不會離開你的裝置，除非你自己主動備份或匯出（見下）。</li>
+<li><strong>你自己的 iCloud Drive（選用）：</strong>若啟用備份，本 App 會將整個資料庫的快照存入<strong>你自己的</strong> iCloud 私人容器（<code>iCloud.com.lisonchang.TrainingLog</code>）。此備份由 Apple 代你儲存與同步，<strong>開發者無法存取</strong>。這不是開發者的伺服器。</li>
+<li><strong>本機 JSON 匯出（選用）：</strong>當你點選「匯出資料 (JSON)」時，本 App 會在你的裝置上產生一份 JSON 檔。此檔案是否分享、分享到哪裡，完全由你決定；開發者不會收到它。</li>
+</ul>
+
+<h2>Apple 健康（HealthKit）</h2>
+<p>在你明確授權的前提下，本 App 會：</p>
+<ul>
+<li><strong>讀取</strong>你的<strong>心率</strong>與<strong>主動消耗熱量</strong>，用於顯示某次訓練的統計資料（在 Apple Watch 上則透過即時 workout session 讀取心率）。</li>
+<li><strong>寫入</strong>一筆訓練摘要（HKWorkout）回「健康」App，讓該次訓練顯示在「體能訓練 / Fitness」App 中。</li>
+</ul>
+<p><strong>所有健康資料都留在你的裝置上、存放於 Apple 健康資料庫，永不傳送到任何伺服器。</strong>HealthKit 權限為選用，僅在你首次進入相關畫面時才會請求。本 App 從 HealthKit 取得的資料<strong>不會</strong>用於行銷或廣告，也<strong>不會</strong>分享給第三方。你可隨時於「設定 → 隱私權與安全性 → 健康 → TrainingLog」變更或撤銷授權。</p>
+
+<h2>我們不做的事</h2>
+<ul>
+<li>❌ 沒有帳號、沒有登入、沒有密碼。</li>
+<li>❌ 沒有第三方分析、統計或使用者行為追蹤。</li>
+<li>❌ 沒有廣告與廣告識別碼（IDFA）。</li>
+<li>❌ 沒有當機回報或遙測 SDK。</li>
+<li>❌ 不存取通訊錄、相機、麥克風、定位。</li>
+<li>❌ 不會將你的資料販售、分享或傳送給任何人。</li>
+</ul>
+
+<h2>兒童隱私</h2>
+<p>本 App 不會針對兒童收集任何資料（本 App 對任何人都不收集資料）。分級為 4+。</p>
+
+<h2>資料保留與刪除</h2>
+<p>你的資料保存在你的裝置上，直到你刪除它。刪除本 App 即會移除裝置上的本機資料庫。你 iCloud 中的備份由你自行管理，可於 iCloud 設定中刪除。由於本 App 沒有伺服器，開發者端沒有任何你的資料需要刪除。</p>
+
+<h2>政策變更</h2>
+<p>若本政策有更新，會更新本頁的「生效日期」。若未來版本新增任何會傳送資料的功能，我們會在此明確揭露。</p>
+
+<h2>聯絡我們</h2>
+<p>有任何隱私相關問題，請來信：<a href="mailto:traininglog2026@gmail.com">traininglog2026@gmail.com</a></p>
+
+<hr>
+
+<h1 id="english">TrainingLog Privacy Policy</h1>
+<div class="meta">
+  <div><strong>Effective date:</strong> 2026-08-23</div>
+  <div><strong>Developer:</strong> TING-HAO CHANG</div>
+  <div><strong>Contact:</strong> <a href="mailto:traininglog2026@gmail.com">traininglog2026@gmail.com</a></div>
+</div>
+
+<div class="lede">
+TrainingLog ("the App") is a fully offline weight-training log. <strong>The App does not collect, transmit, or have access to any of your personal data.</strong> All of your training data stays on your own device and (if you enable it) in your own iCloud account. There is no account, no server, no ads, and no third-party analytics or tracking.
+</div>
+
+<h2>What data we collect</h2>
+<p><strong>None.</strong> Under Apple's definition of "collect" (transmitting data off the device in a way that lets the developer or a third party access it), the App collects nothing, because it never transmits any data off your device to the developer or any third party.</p>
+
+<h2>Where your data lives</h2>
+<ul>
+<li><strong>On your device:</strong> the training content you enter (exercises, sets, reps, weight, RPE, notes, templates, programs, body metrics, etc.) is stored in a local database (SQLite) on your iPhone. It never leaves your device unless you choose to back it up or export it (below).</li>
+<li><strong>Your own iCloud Drive (optional):</strong> if you enable backup, the App writes a snapshot of the whole database into <strong>your own</strong> private iCloud container (<code>iCloud.com.lisonchang.TrainingLog</code>). Apple stores and syncs this on your behalf; <strong>the developer cannot access it.</strong> It is not a developer server.</li>
+<li><strong>Local JSON export (optional):</strong> when you tap "Export Data (JSON)", the App creates a JSON file on your device. Whether and where you share it is entirely your choice; the developer never receives it.</li>
+</ul>
+
+<h2>Apple Health (HealthKit)</h2>
+<p>With your explicit permission, the App:</p>
+<ul>
+<li><strong>Reads</strong> your <strong>heart rate</strong> and <strong>active energy burned</strong> to show stats for a workout you just did (on Apple Watch it reads heart rate via a live workout session).</li>
+<li><strong>Writes</strong> a workout summary (HKWorkout) back to the Health app so the session appears in the Fitness app.</li>
+</ul>
+<p><strong>All Health data stays on your device inside Apple Health and is never sent to any server.</strong> HealthKit permission is optional and is requested only when you first open a relevant screen. Data obtained from HealthKit is <strong>not</strong> used for marketing or advertising and is <strong>not</strong> shared with any third party. You can change or revoke access anytime in Settings → Privacy &amp; Security → Health → TrainingLog.</p>
+
+<h2>What we do NOT do</h2>
+<ul>
+<li>❌ No account, no login, no password.</li>
+<li>❌ No third-party analytics, statistics, or behavioral tracking.</li>
+<li>❌ No ads and no advertising identifier (IDFA).</li>
+<li>❌ No crash-reporting or telemetry SDK.</li>
+<li>❌ No access to contacts, camera, microphone, or location.</li>
+<li>❌ We never sell, share, or transmit your data to anyone.</li>
+</ul>
+
+<h2>Children's privacy</h2>
+<p>The App collects no data about children (it collects no data about anyone). Rated 4+.</p>
+
+<h2>Data retention &amp; deletion</h2>
+<p>Your data stays on your device until you delete it. Deleting the App removes the local database. Backups in your iCloud are managed by you and can be deleted in your iCloud settings. Because the App has no server, there is no data on the developer's side to delete.</p>
+
+<h2>Changes to this policy</h2>
+<p>If this policy changes, the "Effective date" above will be updated. If a future version adds any feature that transmits data, we will disclose it clearly here.</p>
+
+<h2>Contact</h2>
+<p>For any privacy questions, email: <a href="mailto:traininglog2026@gmail.com">traininglog2026@gmail.com</a></p>
+
+<div class="footer">TrainingLog — TING-HAO CHANG</div>
+
+</div>
+</body>
+</html>
