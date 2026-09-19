@@ -112,6 +112,29 @@ any fix you just made.
   `11f54d6` bug. `recoverInterruptedRestore` now runs at the TOP of RestoreGate's
   mount probe, before its `dbExists` check.
 
+## 「這不是有效的 TrainingLog 備份檔」— 先懷疑開檔位置，不是檔案
+
+2026-08-23 第一次真機還原就踩到：**備份檔完全正常，App 卻說無效**。
+
+- **真因**：`startDownload` 回傳的是 **iCloud ubiquity 容器內**的路徑，`inspectCandidate` 直接丟給 `openCandidateDatabase` → expo-sqlite 在容器裡開 DB。模擬器的容器是普通資料夾所以會過；**真機要 NSFileCoordinator，且 expo-sqlite 是讀寫開檔（要在旁邊建 `-journal`）→ throw** → 被映射成 `not-sqlite`（與「檔案損毀」同一個 verdict）。
+- **修（main 之後）**：先複製到 `preRestoreDir/restore-candidate.sqlite`（沙盒、與 live DB 同目錄）再開；它也成為 `preview.localPath`，`executeRestore` 從沙盒複製進 live。驗證時 pull 回來的 `SQLite/` 裡看到 `restore-candidate.sqlite` + `pre-restore-*.sqlite` ＝ 這條路有在跑。
+- **錯誤訊息現在帶 driver error**（`InspectResult.message`）——以前被吞掉，正是它讓這 bug 藏在通用 verdict 後面。
+
+### 不用裝置也能讀備份檔：Mac 上的同步容器
+
+Mac 登入同一個 iCloud 時，容器會同步到：
+```bash
+C=~/Library/Mobile\ Documents/iCloud~com~lisonchang~TrainingLog/Documents
+ls -la "$C"
+for f in "$C"/*.sqlite; do
+  echo "$(basename "$f")  uv=$(sqlite3 "$f" 'PRAGMA user_version') qc=$(sqlite3 "$f" 'PRAGMA quick_check') sessions=$(sqlite3 "$f" 'SELECT COUNT(*) FROM session')"
+done
+```
+這三個值正是 `evaluateCandidate` 看的輸入——若三個都合格 App 卻判無效，問題就在開檔/下載層，不在檔案。
+
+### ⚠️ 自動備份輪替會把舊備份刪光
+`BACKUP_KEEP_COUNT = 2`。App 以空 DB 開起來（全新安裝、TestFlight 接手容器、RestoreGate 選「全新開始」）又開著自動備份 → 兩次備份就把舊的輪替掉。**測還原前、裝新 build 前先關自動備份＋匯出 JSON。**
+
 ## Why device-only (sim + jest can't)
 - jest tests `recoverInterruptedRestore` in isolation → never sees RestoreGate
   shadowing it (a component-render integration the node-env harness can't run).

@@ -76,3 +76,31 @@ grep -rn "toBe(29)" tests/db/migrateChain.test.ts   # max version 29→30（每�
 - 免 FE-DB fetch / 免整庫重生。
 - 未來若有人真的重跑 generator：curated-master 已有這支 → 併回 v028、delta migration 變 idempotent no-op（INSERT OR IGNORE）。
 - 相關：`migration-new` skill（一般 migration 慣例）。
+
+## 延伸（2026-08-23 v031 / v032 實證）
+
+**一次加多支**：一個 migration 裡放陣列跑 loop 即可（`v031_trap_bar_unilateral_deadlifts.ts` 一次加兩支 ＝ id `...112` / `...113`）。**下一個空 id ＝ `...114`**。現行基準：active **236**、is_builtin **275**、max user_version **32**（v032）——計數地雷清單照第 6 步掃，把數字換成當下基準。
+
+**選器材／肌群 → 鏡像最近的既有兄弟，不要發明**：`六角槓*` 全歸 `槓鈴`（枚舉沒有六角槓）；單腿版鏡像 `壺鈴單腿硬舉`（腿後腱主導）、分腿版鏡像 `六角槓硬舉`（股四頭主導）。在 commit message 寫清楚鏡像誰，讓使用者能一眼推翻。
+
+**挑 FE-DB 照片前一定要開圖看**：v028 是按名稱相似度配圖、沒開圖，結果「站姿槓鈴肩推」配到坐姿照（`Barbell_Shoulder_Press`）、「啞鈴單側坐姿肩推」配到站姿照。Read 工具可直接看 `assets/exercise-media/<key>/0.jpg`。姿勢字詞交叉稽核：
+```bash
+python3 - <<'EOF'
+import re,io
+s=io.open('src/db/seed/v028ExerciseMediaLibrary.ts',encoding='utf-8').read()
+P=[('站姿','Standing',['Seated','Lying','Kneeling']),('坐姿','Seated',['Standing','Lying']),
+   ('跪姿','Kneeling',['Standing','Seated']),('仰臥','Lying',['Standing','Seated'])]
+for n,k in re.findall(r"name: '([^']+)'.*?media_key: (?:'([^']+)'|null)",s):
+    for zh,exp,bad in P:
+        if k and zh in n and (any(b in k for b in bad) or exp not in k): print(n,k)
+EOF
+```
+命中的要**開圖判斷**——圖名沒帶姿勢字的，多半是器材本身決定姿勢（腿屈伸機、內收/外展機、機械推胸必然坐姿），真錯的是「兩種姿勢都做得到」的動作。
+
+**修照片 ＝ delta UPDATE，用 id 加舊值雙重 scope**（`v032_fix_shoulder_press_photos.ts`）：`UPDATE exercise SET media_path=? WHERE id=? AND media_path=<舊值>`——套用後變 no-op，也不會蓋掉日後策展又改過的值。同步改 `curated-master.json`（該筆 `id`/`images`，改成 placeholder 則 `id:null, images:null, img:"placeholder"`）；**改成 placeholder 的那支要進 `PLACEHOLDER_EN`**，否則未來 re-gen 會 `assert not missing_en`。
+
+**照片變動會撞 `v028_exercise_media_library.test.ts` 三種不同的計數，別混**：
+- `Object.keys(EXERCISE_MEDIA)` ＝ **bundle 的資產數**（167）→ 只改指向不刪資產就**不變**
+- `SELECT DISTINCT media_path … IS NOT NULL` ＝ **使用中的 key 數** → 某 key 不再被任何動作引用就 −1（v032 後 165）
+- `SELECT COUNT(*) … media_path IS NOT NULL` ＝ **有照片的動作列數** → 只有改成 NULL 才 −1（v032 後 166）
+

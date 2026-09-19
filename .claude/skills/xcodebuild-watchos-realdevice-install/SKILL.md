@@ -59,6 +59,8 @@ no workspace needed.
 This proves COMPILE only — it puts nothing on the wrist. Follow with the full
 device recipe below for the actual smoke.
 
+> **Release archive 另見 `app-store-release`**：Watch target 可能**只在 Release `-O` 下讓 Swift 編譯器 crash**（2026-08-22 `WCReplyOnce` 泛型 class 的合成 deinit，EarlyPerfInliner），Debug/WatchPreview gate 抓不到。Swift-only commit 前除了 WatchPreview Debug，也跑 `xcodebuild -project TrainingLog.xcodeproj -target "TrainingLog Watch Watch App" -configuration Release -sdk watchos CODE_SIGNING_ALLOWED=NO build`（約 1 分鐘）。
+
 ## The booby traps (validated 2026-05-29 morning, ~45 min lost; Trap 4 added 2026-05-29 afternoon)
 
 ### Trap 1 — `xcodebuild ... install` does NOT push to device
