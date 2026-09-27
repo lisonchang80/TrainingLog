@@ -44,7 +44,7 @@ For each branch in stacking order (oldest → newest):
 ## Conventions captured (TrainingLog specific)
 
 - **Merge mode**: `gh pr merge <N> --merge` (preserves merge commit; matches slices 1–9.5 history). Squash + rebase modes break the cherry-pick-detection on subsequent stacked rebases.
-- **Commit footer**: every commit ends with `Co-Authored-By: Claude Opus 4.7 (1M context) <noreply@anthropic.com>` — must be in the rebased commits, not added at PR-create time.
+- **Commit footer**: every commit ends with the `Co-Authored-By:` line from this session's attribution reminder (not a hardcoded model name) — must be in the rebased commits, not added at PR-create time.
 - **Issue linkage**: if a tracking issue exists (`gh issue list --search "<slice>"`), use `Closes #N` in PR body. If no tracking issue, write a one-line stack-rationale instead ("Stacks on #M — UI half of <feature>").
 - **PR body**: keep tight — `## Summary` bullets + `## Schema changes` (if any v0XX migration) + `## Test plan` checklist. Match style of last 3 merged PRs (read with `gh pr view <last-N> --json title,body`).
 

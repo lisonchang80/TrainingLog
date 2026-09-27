@@ -153,7 +153,7 @@ Visual verified on Watch Ultra 3 49mm Sim:
 
 xcodebuild Watch target Debug watchsimulator arm64: ** BUILD SUCCEEDED **.
 
-Co-Authored-By: Claude Opus 4.7 (1M context) <noreply@anthropic.com>
+<本 session attribution reminder 給的 Co-Authored-By 行>
 EOF
 )"
 git push -u origin {branch-name}

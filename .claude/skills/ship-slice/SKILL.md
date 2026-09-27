@@ -119,11 +119,7 @@ If any fail, fix before commit. Common gotchas:
 `git diff --stat` first, then split by purpose:
 - Don't mix layers in one commit (e.g. don't put pure-logic + UI in the same commit).
 - Tests for X go with X.
-- Each commit message ends with:
-
-  ```
-  Co-Authored-By: Claude Opus 4.7 (1M context) <noreply@anthropic.com>
-  ```
+- Each commit message ends with the `Co-Authored-By:` line from this session's attribution reminder (don't hardcode a model name).
 
 Style example: `feat: Module #6 Session Manager — pure-logic state machine`. Title-cased, em-dash separator, `feat:/fix:/chore:/docs:/refactor:` prefix.
 

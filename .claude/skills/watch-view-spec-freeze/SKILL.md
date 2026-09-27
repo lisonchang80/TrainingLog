@@ -129,7 +129,7 @@ D8/D11/D14). Captures full SwiftUI view spec frozen YYYY-MM-DD over
 
 Spec frozen before SwiftUI impl. {Relationship to other D specs}.
 
-Co-Authored-By: Claude Opus 4.7 (1M context) <noreply@anthropic.com>
+<本 session attribution reminder 給的 Co-Authored-By 行>
 ```
 
 `git push` 後回報 SHA + diff size。

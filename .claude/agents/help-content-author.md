@@ -61,8 +61,9 @@ the `LocalizedPageHelp` shape; copy `components/help/content/_example.ts`.
 ## Constraints
 - Write ONLY `components/help/content/<pageId>.ts`. Do NOT edit the page, other
   content files, `components/help/*` infra, `src/i18n/strings.ts`, or tests.
-- End commit messages (if you commit) with
-  `Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>`.
+- End commit messages (if you commit) with the `Co-Authored-By:` line the
+  parent passes in your prompt (from its attribution reminder); if none is
+  given, use `Co-Authored-By: Claude <your model name> <noreply@anthropic.com>`.
 
 ## Output (report)
 - `pageId`, chosen `style` (+ why if it differs from the recommendation)

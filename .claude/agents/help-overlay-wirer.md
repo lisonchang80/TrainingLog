@@ -45,8 +45,9 @@ skill first.
 - Do NOT `require()` a screenshot path that isn't on disk (breaks Metro). Leave
   the content's `// TODO(screenshot)` as-is.
 - Mirror the page's existing patterns (header, theme tokens, i18n) — don't
-  reinvent. End commits with
-  `Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>`.
+  reinvent. End commits with the `Co-Authored-By:` line the parent passes in
+  your prompt (from its attribution reminder); if none is given, use
+  `Co-Authored-By: Claude <your model name> <noreply@anthropic.com>`.
 
 ## Output (report)
 - files edited, where the ⓘ landed, whether CoachMarkProvider was added

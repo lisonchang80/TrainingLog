@@ -49,7 +49,7 @@ git checkout main
 git merge --ff-only <superset-branch>                 # zero-conflict, brings main+overnight+…
 git merge --no-ff <divergent-feature-branch> -m "Merge …
 
-Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>"
+<the Co-Authored-By line from this session's attribution reminder>"
 git merge --no-ff <other-divergent-line> -m "Merge …"
 git cherry-pick <stray-test-commit>                   # for a 1-off test on a main+1 branch
 ```

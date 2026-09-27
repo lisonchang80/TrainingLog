@@ -6,7 +6,7 @@ description: Add VoiceOver / Dynamic-Type accessibility props to TrainingLog RN 
 # Add accessibility props (TrainingLog)
 
 When you're improving VoiceOver / Dynamic-Type support — typically working
-through `/tmp/overnight-reports-*/07-accessibility.md` items — this is the
+through the overnight a11y report (`<report-root>/<date>/07-accessibility.md`) — this is the
 recipe. The wins cluster in **shared components** so most fixes are
 fix-once.
 
