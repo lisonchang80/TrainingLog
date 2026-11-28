@@ -335,8 +335,10 @@ xcrun xctrace list devices 2>&1 | grep -iE "iPhone|Watch" | grep -v Simulator
 #   ZERO lines (log shows only the device list, no SwiftCompile entries).
 #   Symptom: "build" finishes in seconds, `grep -c "SwiftCompile.*Watch" = 0`,
 #   no INSTALL/BUILD marker. ALWAYS re-derive the iPhone UDID FRESH from the
-#   line above each session — for THIS repo iPhone = `00008120-...`,
-#   Watch = `00008301-...` (do not confuse). When a build looks instant,
+#   line above each session — for THIS repo iPhone = `00008160-...`
+#   (iPhone19,2 / iOS 27, since 2026-09-28; the old `00008120-...` 14 Pro is
+#   retired), Watch = `00008301-...` (do not confuse). Both iPhones share the
+#   name「張庭晧 的 iPhone」→ never select by name. When a build looks instant,
 #   FIRST check exit code + that the log has real compile lines before
 #   trusting it.
 #   ⚠️ 2026-06-01 reinforcement: NEVER fire `xctrace list devices` and the
@@ -345,9 +347,15 @@ xcrun xctrace list devices 2>&1 | grep -iE "iPhone|Watch" | grep -v Simulator
 #   And if a stale/wrong build is still running, `pkill -9 -f 'xcodebuild
 #   -workspace TrainingLog'` BEFORE starting the right one — two concurrent
 #   `clean install`s collide on the same DerivedData. (Cost that day: 1
-#   wasted build + a collision.) The live UDID this session was
-#   `00008120-00124296029B401E` (xctrace), distinct from the coredevice
+#   wasted build + a collision.) The live UDID (2026-09-28 onward) is
+#   `00008160-000C14D21180000A` (xctrace), distinct from the coredevice
 #   UUID `devicectl list devices` prints — use the xctrace hardware UDID.
+#   ⚠️ New iPhone / new iOS major: `devicectl` shows `connected (no DDI)` and
+#   mounting fails with `0xe800010f PersonalizedBundleMissingVariantError`
+#   (`Failed to find image for variant … chipID: …`) = the installed Xcode's
+#   DDI has no image for that chip/iOS → no code fix; upgrade Xcode (e.g.
+#   iOS 27 needs Xcode 27, which needs macOS ≥ 26.6). The paired Watch is
+#   reached THROUGH the iPhone, so it is blocked by the same error.
 
 # 1. Clean rebuild (forces Watch target compile per Trap 2)
 cd /path/to/repo/ios
